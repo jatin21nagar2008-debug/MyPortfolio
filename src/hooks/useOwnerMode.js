@@ -3,6 +3,11 @@ import { useCallback, useEffect, useState } from 'react'
 const OWNER_STORAGE_KEY = 'jatin_portfolio_owner_mode_v1'
 export const OWNER_PASSCODE = '7489'
 
+function isLocalHost() {
+  const host = window.location.hostname
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1'
+}
+
 function readInitialOwnerState() {
   try {
     const params = new URLSearchParams(window.location.search)
@@ -23,6 +28,9 @@ function readInitialOwnerState() {
       window.history.replaceState({}, '', cleanUrl)
       return false
     }
+    if (isLocalHost()) {
+      return true
+    }
     return window.localStorage.getItem(OWNER_STORAGE_KEY) === 'true'
   } catch {
     return false
@@ -30,9 +38,9 @@ function readInitialOwnerState() {
 }
 
 /**
- * Keeps skill-management controls hidden for public visitors.
- * Only unlocked on the owner's device via secret URL (?owner=jatin7489),
- * keyboard shortcut (Ctrl+Shift+E), or secret tap + passcode.
+ * Shows skill-management controls automatically on Jatin's local dev machine
+ * (localhost / 127.0.0.1) while keeping them hidden from public visitors on
+ * live hosting unless unlocked on Jatin's device (?owner=jatin7489 or passcode).
  */
 export function useOwnerMode() {
   const [isOwner, setIsOwner] = useState(readInitialOwnerState)
